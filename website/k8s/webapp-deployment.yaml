@@ -3,6 +3,20 @@ kind: Namespace
 metadata:
   name: webapp
 ---
+
+apiVersion: v1
+data:
+  default.conf: "server {\r\n    listen 8080;\r\n    server_tokens off;\r\n    location
+    /healthz {\r\n        access_log off;\r\n        default_type text/plain;\r\n
+    \       return 200 \"ok\\n\";\r\n    }\r\n\r\n    location / {\r\n        root
+    /usr/share/nginx/html;\r\n    }\r\n}"
+kind: ConfigMap
+metadata:
+  name: webapp-config-cm
+  namespace: webapp
+
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,17 +29,35 @@ spec:
   selector:
     matchLabels:
       app: webapp
-  strategy: {}
   template:
     metadata:
-      labels:
+        labels:
         app: webapp
     spec:
       containers:
-      - image: losha03/lohitrepo:web-testv1
+      - image: losha03/lohitrepo:web-testv2
         name: webapp
         ports:
           - containerPort: 8080
             protocol: TCP
-        resources: {}
-status: {}
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          failureThreshold: 1
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 500m
+            memory: 128Mi
+          requests:
+            cpu: 250m
+            memory: 64Mi
+        volumeMounts:
+        - name: nginx-conf
+          mountPath: /etc/nginx/conf.d/
+          readOnly: true
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: webapp-config-cm

@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  default.conf: "server {\r\n    listen 8080;\r\n    server_tokens off;\r\n    location
+    /healthz {\r\n        access_log off;\r\n        default_type text/plain;\r\n
+    \       return 200 \"ok\\n\";\r\n    }\r\n\r\n    location / {\r\n        root
+    /usr/share/nginx/html;\r\n    }\r\n}"
+kind: ConfigMap
+metadata:
+  name: webapp-config-cm
+  namespace: webapp
