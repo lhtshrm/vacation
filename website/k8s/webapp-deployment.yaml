@@ -32,7 +32,7 @@ spec:
   template:
     metadata:
         labels:
-        app: webapp
+          app: webapp
     spec:
       containers:
       - image: losha03/lohitrepo:web-testv2
