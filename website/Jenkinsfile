@@ -1,0 +1,39 @@
+pipeline {
+    agent {
+        kubernetes {
+            yaml: """
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    run: jenkins-runner
+  name: jenkins-runner
+spec:
+  containers:
+  - command:
+    - /bin/sh
+    - -c
+    - apk add --no-cache git && sleep infinity
+    image: alpine/kubectl:latest
+    name: jenkins-runner
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
+"""
+        defaultContainer 'jenkins-runner'
+        }
+    }
+    stages {
+        stage('pull yaml') {
+            steps {
+                sh 'git clone "https://github.com/lhtshrm/vacation.git"'
+            }
+        }
+        stage('deploy') {
+            steps {
+                sh 'kubectl apply -f ./website/k8s/webapp-deployment.yaml'
+            }
+        }
+    }
+}
